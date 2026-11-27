@@ -30,8 +30,11 @@ jobs:
 
       - name: Execute Blender 3D Rendering
         run: |
+          mkdir -p frames
           echo "Rendering with script: ${{ github.event.inputs.script_name }}"
-          blender -b -P "${{ github.event.inputs.script_name }}" -- --output output.mp4
+          blender -b -P "${{ github.event.inputs.script_name }}"
+          echo "Stitching frames with FFmpeg..."
+          ffmpeg -y -framerate 30 -i frames/frame_%04d.png -c:v libx264 -preset fast -crf 19 -pix_fmt yuv420p output.mp4
           ls -lh output.mp4
 
       - name: Upload Rendered Video Artifact
