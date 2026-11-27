@@ -1,0 +1,42 @@
+name: Blender 3D Cloud Renderer
+
+on:
+  workflow_dispatch:
+    inputs:
+      script_name:
+        description: 'Blender Python script to execute'
+        required: true
+        default: 'scenes/wojtek_3d.py'
+      output_name:
+        description: 'Output video filename'
+        required: false
+        default: 'wojtek_blender_cloud.mp4'
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install Blender & FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg
+
+      - name: Verify Blender Installation
+        run: |
+          blender --version
+
+      - name: Execute Blender 3D Rendering
+        run: |
+          echo "Rendering with script: ${{ github.event.inputs.script_name }}"
+          blender -b -P "${{ github.event.inputs.script_name }}" -- --output output.mp4
+          ls -lh output.mp4
+
+      - name: Upload Rendered Video Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ github.event.inputs.output_name }}
+          path: output.mp4
+          retention-days: 7
